@@ -21,3 +21,11 @@ members = [
 [tool.uv.sources]
 aiops-ml = { workspace = true }
 lpr0 = { workspace = true }
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.4.0",
+    "jupyter>=1.1.1",
+    "matplotlib>=3.11.2",
+    "pyarrow>=26.0.1",
+]
