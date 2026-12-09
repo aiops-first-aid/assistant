@@ -22,6 +22,13 @@ members = [
 aiops-ml = { workspace = true }
 lpr0 = { workspace = true }
 
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+exclude = ["*.ipynb"]
+select = ["E", "F", "I", "B", "UP"]
+
 [dependency-groups]
 dev = [
     "ipykernel>=7.4.0",
