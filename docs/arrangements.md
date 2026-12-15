@@ -49,3 +49,22 @@ Cols not mentioned above are skipped
 ### Risks
 - If disk accident occurs metric CPU will grow x times, the same we can observe in cpu, memory accidents
 - Differences of format and length of data, might reveal accident type
+
+### Accidents symptoms
+
+details in notebook: `notebooks/accident_types_symptoms_analysis_re1ob.ipynb`
+
+| Accident | CPU | Memory | Latency |
+|----------|-----|--------|---------|
+| cpu      | high | normal | normal |
+| mem      | high | **high** | usually elevated |
+| disk     | usually moderately high | normal | high (except checkoutservice) |
+| delay    | normal | normal | very high |
+| loss     | normal | normal | from no change to high |
+
+- A metric is "high" when its relative change > threshold and z > 3:
+  - CPU: threshold 3.46
+  - MEM: threshold 1.49
+- Otherwise the metric is "normal"
+- z-score is computed against the mean and standard deviation of the baseline window;
+  a standard deviation of 0 is replaced with 1% of the median
