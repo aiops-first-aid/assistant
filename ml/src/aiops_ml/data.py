@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from pathlib import Path
 
 import pandas as pd
 
@@ -20,3 +21,9 @@ def parse_case_name(name: str) -> tuple[str, str]:
     service = parts[1]
     accident = parts[2]
     return service, accident
+
+
+def read_accident_time(case_path: Path) -> int:
+    file = case_path / "inject_time.txt"
+    text = file.read_text()
+    return int(text)
