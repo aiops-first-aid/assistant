@@ -1,3 +1,4 @@
+import warnings
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -26,6 +27,20 @@ SERVICES = {
     "redis",
 }
 
+IGNORED_SERVICES = {
+    "main",
+    "frontend-external",
+    "frontend-check",
+    "PassthroughCluster",
+    "InboundPassthroughClusterIpv4",
+    "carts",
+    "catalogue",
+    "orders",
+    "front-end",
+}
+
+IGNORED_METRICS = {"latency-50", "error"}
+
 
 @dataclass(frozen=True)
 class Case:
@@ -53,12 +68,18 @@ def read_accident_time(case_path: Path) -> int:
 def parse_column_name(column: str) -> tuple[str, str] | None:
     parts = column.split("_")
     if len(parts) != 2:
+        if column != "time":
+            warnings.warn(f"Unexpected column format: {column} (parts={parts})", stacklevel=2)
         return None
     service = parts[0]
     if service not in SERVICES:
+        if service not in IGNORED_SERVICES:
+            warnings.warn(f"Unknown service {service} in column {column}", stacklevel=2)
         return None
     raw_metric = parts[1]
     if raw_metric not in METRIC_NAMES:
+        if raw_metric not in IGNORED_METRICS:
+            warnings.warn(f"Unknown metric {raw_metric} in column {column}", stacklevel=2)
         return None
     metric = METRIC_NAMES[raw_metric]
     return service, metric
@@ -79,4 +100,9 @@ def load_metrics(case_path: Path) -> pd.DataFrame:
     return df
 
 
-df = load_metrics(Path("data/re1ob_adservice_delay_1"))
+def load_case(case_path: Path) -> Case:
+    service, accident = parse_case_name(case_path.name)
+    accident_time = read_accident_time(case_path)
+    metrics = load_metrics(case_path)
+
+    return Case(service, accident, accident_time, metrics)
