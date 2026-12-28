@@ -26,10 +26,14 @@ version = "0.1.0"
 source = { editable = "ml" }
 dependencies = [
     { name = "pandas" },
+    { name = "pyarrow" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "pandas", specifier = ">=3.1.1" }]
+requires-dist = [
+    { name = "pandas", specifier = ">=3.1.1" },
+    { name = "pyarrow", specifier = ">=26.0.1" },
+]
 
 [[package]]
 name = "anyio"
